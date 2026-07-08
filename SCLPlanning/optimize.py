@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 
 from compute.optimization.main import main as optimize
 from compute.sql_connector import sql_connect
@@ -25,11 +26,11 @@ def main():
             "No database path provided. Please use the --db argument to "
             "specify the path to the SQLite database."
         )
-        return
+        sys.exit(1)
 
     if not os.path.isfile(thisDB):
         print(f"The specified database path does not exist: {thisDB}")
-        return
+        sys.exit(1)
 
     with sql_connect(thisDB) as conn:
         conn.execute("DELETE FROM T_SolverLog")

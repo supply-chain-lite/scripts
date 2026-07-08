@@ -1,11 +1,40 @@
-import sys
+import argparse
+import os
 
 from compute.sql_connector import sql_connect
 from compute.utilityMethods.clean_model import main as clean_model
 
-if sys.platform != "emscripten":
-    thisDB = r"C:\Users\akhil\Downloads\SCL.sqlite3"
 
-with sql_connect(thisDB) as conn:
-    conn.execute("DELETE FROM T_SolverLog")
-    clean_model(conn)
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--db",
+        dest="db_path",
+        default=None,
+        help="Path to the SQLite database to validate",
+    )
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    thisDB = args.db_path
+
+    if thisDB is None:
+        print(
+            "No database path provided. Please use the --db argument to "
+            "specify the path to the SQLite database."
+        )
+        return
+
+    if not os.path.isfile(thisDB):
+        print(f"The specified database path does not exist: {thisDB}")
+        return
+
+    with sql_connect(thisDB) as conn:
+        conn.execute("DELETE FROM T_SolverLog")
+        clean_model(conn)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,5 @@
+import contextlib
+
 import apsw
 
 
@@ -12,10 +14,8 @@ class sql_connect:
 
     def __exit__(self, exception_type, exception_value, traceback_val):
         if exception_type:
-            try:
+            with contextlib.suppress(BaseException):
                 self.cursor.execute("ROLLBACK")
-            except:
-                pass
             self.cursor.close()
         else:
             self.cursor.execute("COMMIT")
@@ -32,7 +32,7 @@ class scc_cursor:
         self.conn = conn
         self.db_name = db_name
 
-    def execute(self, query, args=tuple()):
+    def execute(self, query, args=()):
         try:
             self.conn.execute(query, args)
         except Exception as ex:
@@ -47,7 +47,7 @@ class scc_cursor:
             self.conn.execute("COMMIT")
             self.conn.execute("BEGIN")
         except Exception as ex:
-            raise Exception(f"Error occured {ex}")
+            raise Exception(f"Error occured {ex}") from ex
 
 
 def insert_log(conn, message_str):

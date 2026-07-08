@@ -379,7 +379,7 @@ dos_window_error = """ SELECT  'I_InventoryPolicy',
                         )
                         WHERE MOd(DOSWindow, period_days) > 0
                         UNION
-                        SELECT  'I_InventoryPolicy', 
+                        SELECT  'I_InventoryPolicy',
                                 '(ItemId, LocationId)',
                                 '('||ItemId||','||LocationId||')',
                                 'DOSWindow Error',
@@ -388,38 +388,38 @@ dos_window_error = """ SELECT  'I_InventoryPolicy',
                         WHERE ifnull(I_InventoryPolicy.SafetyStockDOS,0) > 0
                         and   ifnull(I_InventoryPolicy.DOSWindow,0) = 0
                         UNION
-                        SELECT  'I_InventoryPolicy', 
+                        SELECT  'I_InventoryPolicy',
                                 '(ItemId, LocationId)',
                                 '('||ItemId||','||LocationId||')',
                                 'MinEndingInventory Error',
-                                'MinEndingInventory cannot be non zero for non stocking locations' 
+                                'MinEndingInventory cannot be non zero for non stocking locations'
                         FROM I_InventoryPolicy
                         WHERE IsStorage = 0
                         and  IFNULL(MinEndingInventory,0) > 0
                         UNION
-                        SELECT  'I_InventoryPolicy', 
+                        SELECT  'I_InventoryPolicy',
                                 '(ItemId, LocationId)',
                                 '('||ItemId||','||LocationId||')',
                                 'MinReleaseTime Error',
-                                'MinReleaseTime cannot be non zero for non stocking locations' 
+                                'MinReleaseTime cannot be non zero for non stocking locations'
                         FROM I_InventoryPolicy
                         WHERE IsStorage = 0
                         and  IFNULL(MinReleaseTime,0) > 0
                         UNION
-                        SELECT 'I_InventoryPolicy', 
+                        SELECT 'I_InventoryPolicy',
                                 '(ItemId, LocationId)',
                                 '('||ItemId||','||LocationId||')',
                                 'SafetyStockDOS Error',
-                                'SafetyStockDOS cannot be non zero for non stocking locations' 
+                                'SafetyStockDOS cannot be non zero for non stocking locations'
                         FROM I_InventoryPolicy
                         WHERE IsStorage = 0
                         and IFNULL(SafetyStockDOS,0) > 0
                         UNION
-                        SELECT 'I_OpeningStocks', 
+                        SELECT 'I_OpeningStocks',
                                 '(ItemId, LocationId)',
                                 '('||ds.ItemId||','||ds.LocationId||')',
                                 'Stock Error',
-                                'Cannot held stock for non stocking locations' 
+                                'Cannot held stock for non stocking locations'
                         FROM I_InventoryPolicy di,
                         I_OpeningStocks ds
                         WHERE di.ItemId = ds.ItemId
@@ -431,7 +431,7 @@ null_supply_capacity_query = """select 'I_ResourceMaster', 'ResourceId', Resourc
                                 from I_ResourceMaster
                                 where SupplyCapacity is null"""
 
-no_manufacturing_warning = """SELECT  'I_Processes', 
+no_manufacturing_warning = """SELECT  'I_Processes',
                                         '(ItemId, LocationId)',
                                         '('||dop.ItemId||','||dop.LocationId||')',
                                         'Warning',

@@ -1,4 +1,4 @@
-get_demand_sql = """select df.ItemId, df.LocationId, dp.PeriodStart, SUM(df.Quantity) as qty, 
+get_demand_sql = """select df.ItemId, df.LocationId, dp.PeriodStart, SUM(df.Quantity) as qty,
                 ifnull(max(ifnull(ifnull(df.SalesPrice,di.SalesPrice),dit.salesPrice)),1) as SalesPrice
                 from I_ForecastOrders df,
                     O_Period dp,
@@ -11,10 +11,10 @@ get_demand_sql = """select df.ItemId, df.LocationId, dp.PeriodStart, SUM(df.Quan
                 GROUP BY di.ItemId, di.LocationId, dp.PeriodStart"""
 
 
-get_flow_sql = """SELECT dt.ItemId, 
-                dt.FromLocationId, 
-                dt.ToLocationId, 
-                dt.ModeId, 
+get_flow_sql = """SELECT dt.ItemId,
+                dt.FromLocationId,
+                dt.ToLocationId,
+                dt.ModeId,
                 dp.PeriodStart,
                 ifnull(dt.UnitTransportationCost,0) as UnitTransportationCost,
                 CASE WHEN dm.TimeFrequency = 'Daily'
@@ -93,9 +93,9 @@ get_resources_sql = """SELECT dr.ResourceId,
                 on dr.ResourceId = drp.ResourceId
                 and dp.PeriodStart = drp.StartDate"""
 
-get_processes_sql = """select   dop.ItemId, 
-                            dop.LocationId, 
-                            dop.ProcessId,  
+get_processes_sql = """select   dop.ItemId,
+                            dop.LocationId,
+                            dop.ProcessId,
                             dp.PeriodStart,
                             MAX(ifnull(dpp.MinSplitRatio, ifnull(dop.MinSplitRatio,0))) MinSplitRatio,
                             MIN(upper(ifnull(dpp.MaxSplitRatio, ifnull(dop.MaxSplitRatio, 'INF')))) MaxSplitRatio,
@@ -108,8 +108,8 @@ get_processes_sql = """select   dop.ItemId,
                     and dop.ProcessId = dpp.ProcessId
                     and dop.ProcessStep = dpp.PRocessStep
                     and dp.PeriodStart = dpp.StartDate
-                    GROUP BY dop.ItemId, 
-                             dop.LocationId, 
+                    GROUP BY dop.ItemId,
+                             dop.LocationId,
                              dop.ProcessId,
                              dp.PeriodStart"""
 
@@ -123,13 +123,13 @@ get_bom_sql = """SELECT         dop.ProcessId,
             FROM I_Processes dop,
                 I_BOMRecipe db,
                 O_Period dp
-            LEFT JOIN I_ProcessesPerPeriod dpp 
-            ON dop.ItemId = dpp.ItemId AND 
-            dop.LocationId = dpp.LocationId AND 
-            dop.ProcessId = dpp.ProcessId AND 
-            dop.ProcessStep = dpp.ProcessStep AND 
+            LEFT JOIN I_ProcessesPerPeriod dpp
+            ON dop.ItemId = dpp.ItemId AND
+            dop.LocationId = dpp.LocationId AND
+            dop.ProcessId = dpp.ProcessId AND
+            dop.ProcessStep = dpp.ProcessStep AND
             dp.PeriodStart = dpp.StartDate
-            WHERE dop.BOMId = db.BOMId AND 
+            WHERE dop.BOMId = db.BOMId AND
                 dop.LocationId = db.LocationId"""
 
 get_resource_constraint_sql = """SELECT DISTINCT dop.ProcessId,
@@ -142,11 +142,11 @@ get_resource_constraint_sql = """SELECT DISTINCT dop.ProcessId,
                                             ifnull(ifnull(dpp.UnitOperationTime, dop.UnitOperationTime),0) as UnitOperationTime
                             FROM I_Processes dop,
                                 O_Period dp
-                            LEFT JOIN I_ProcessesPerPeriod dpp 
-                            ON dop.ItemId = dpp.ItemId AND 
-                            dop.LocationId = dpp.LocationId AND 
-                            dop.ProcessId = dpp.ProcessId AND 
-                            dop.ProcessStep = dpp.PRocessStep AND 
+                            LEFT JOIN I_ProcessesPerPeriod dpp
+                            ON dop.ItemId = dpp.ItemId AND
+                            dop.LocationId = dpp.LocationId AND
+                            dop.ProcessId = dpp.ProcessId AND
+                            dop.ProcessStep = dpp.PRocessStep AND
                             dp.PeriodStart = dpp.StartDate """
 
 
@@ -167,14 +167,14 @@ update_entry_date_sql = """UPDATE I_OpeningStocks
                         FROM I_ModelSetup
                         WHERE IFNULL(EntryDate, I_ModelSetup.StartDate) <= I_ModelSetup.StartDate;"""
 
-initial_inv_sql = """SELECT ds.ItemId, ds.LocationId, 
+initial_inv_sql = """SELECT ds.ItemId, ds.LocationId,
                     ifnull(ds.EntryDate, prd.PeriodStart),
                     ROUND(SUM(ds.Quantity),5) as ttl
                     FROM I_OpeningStocks ds,
                         I_InventoryPolicy di,
                         O_Period dp,
                         (
-                            select Min(PeriodStart) as PeriodStart, Max(PeriodStart) as PeriodEnd 
+                            select Min(PeriodStart) as PeriodStart, Max(PeriodStart) as PeriodEnd
                             from O_Period
                         ) prd
                     WHERE di.IsStorage = 1
@@ -184,7 +184,7 @@ initial_inv_sql = """SELECT ds.ItemId, ds.LocationId,
                     AND   ifnull(ds.ExpiryDate, prd.PeriodEnd) > ifnull(ds.EntryDate, prd.PeriodStart)
                     GROUP BY ds.ItemId, ds.LocationId, ds.EntryDate"""
 
-expiry_inv_sql = """SELECT ds.ItemId, ds.LocationId, 
+expiry_inv_sql = """SELECT ds.ItemId, ds.LocationId,
                         ifnull(ds.EntryDate, prd2.PeriodStart) as EntryDate,
                         prd.PeriodStart as ExpiryDate,
                     ROUND(SUM(ds.Quantity),5) as ttl
@@ -199,7 +199,7 @@ expiry_inv_sql = """SELECT ds.ItemId, ds.LocationId,
                             GROUP BY dp1.PeriodStart
                         ) prd,
                         (
-                            select Min(PeriodStart) as PeriodStart, Max(PeriodStart) as PeriodEnd 
+                            select Min(PeriodStart) as PeriodStart, Max(PeriodStart) as PeriodEnd
                             from O_Period
                         ) prd2
                     WHERE di.IsStorage = 1
@@ -213,7 +213,7 @@ expiry_inv_sql = """SELECT ds.ItemId, ds.LocationId,
                     GROUP BY ds.ItemId, ds.LocationId, ifnull(ds.EntryDate, prd2.PeriodStart), prd.PeriodStart"""
 
 
-ss_sql = """select  di.ItemId, 
+ss_sql = """select  di.ItemId,
                     di.LocationId,
                     dp.PeriodStart,
                     dp.PeriodIndex,
@@ -318,7 +318,7 @@ min_release_sql = """SELECT di.ItemId,
                         WHERE di.IsStorage = 1
                         AND  ifnull(di.MinReleaseTime, 0) > 0"""
 
-get_stocking_locations_sql = """select I_ItemMaster.ItemId, LocationId, 
+get_stocking_locations_sql = """select I_ItemMaster.ItemId, LocationId,
                                     ifnull(Max(InventoryUnitCost), I_ItemMaster.UnitCost) as UnitCostModel
                                 from I_InventoryPolicy, I_ItemMaster
                                 WHERE IsStorage = 1

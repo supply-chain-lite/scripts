@@ -2,7 +2,27 @@ from ..sql_connector import insert_log
 from .backup_and_restore import backup_tables, restore_tables
 from .populate_defaults import update_defaults
 from .populate_periods import main as populate_periods
-from .validation_queries import *
+from .validation_queries import (
+    boolean_values,
+    dos_window_error,
+    duplicate_processes,
+    foreign_keys,
+    inactive_items,
+    insert_query,
+    max_1_values,
+    min_max_constraints,
+    min_max_dates,
+    no_manufacturing_warning,
+    no_process_code,
+    no_source_query,
+    non_negative_vals,
+    null_or_positive,
+    null_supply_capacity_query,
+    positive_vals,
+    primary_keys,
+    sourcing_warning,
+    unit_cost_sales_price_check,
+)
 
 
 def main(conn):
@@ -30,7 +50,7 @@ def main(conn):
 def validate_primary_keys(conn):
     for table_name in primary_keys:
         col_names = list(primary_keys[table_name])
-        select_query = f"""SELECT   '{table_name}', 
+        select_query = f"""SELECT   '{table_name}',
                                     '({",".join(col_names)})',
                                     '('||[{"]||','||[".join(col_names)}]||')',
                                     'Error' ,
@@ -131,22 +151,22 @@ def validate_periods(conn):
         conn.execute(insert_query, query_tpl)
         return
 
-    validation_query = """ select 'I_ModelSetup', 'StartDate', StartDate, 'Error', 'Start of Period should start on Monday' 
+    validation_query = """ select 'I_ModelSetup', 'StartDate', StartDate, 'Error', 'Start of Period should start on Monday'
                             from I_ModelSetup
                             where TimeFrequency = 'Weekly'
                             and   strftime('%w', date(StartDate)) != '1'
                             UNION
-                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Date Error', 'Start of Period should start on first day of month' 
+                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Date Error', 'Start of Period should start on first day of month'
                             from I_ModelSetup
                             where TimeFrequency = 'Monthly'
                             and   substr(date(StartDate),9,2) != '01'
                             UNION
-                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Error', 'Start of Period should start on first day of quarter' 
+                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Error', 'Start of Period should start on first day of quarter'
                             from I_ModelSetup
                             where TimeFrequency = 'Quarterly'
                             and substr(date(StartDate),6,5) not in ('01-01', '04-01', '07-01', '10-01')
                             UNION
-                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Error', 'Start of Period should start on first day of year' 
+                            select 'I_ModelSetup', 'StartDate', date(StartDate), 'Error', 'Start of Period should start on first day of year'
                             from I_ModelSetup
                             where TimeFrequency = 'Yearly'
                             and substr(date(StartDate),6,5) not in ('01-01')"""
@@ -164,7 +184,7 @@ def validate_foreign_keys(conn):
         fk_table = list(fk_dict.keys())[0]
         prim_table = list(prim_dict.keys())[0]
         col_names = fk_dict[fk_table]
-        select_query = f"""SELECT DISTINCT  '{fk_table}', 
+        select_query = f"""SELECT DISTINCT  '{fk_table}',
                                     '({",".join(col_names)})',
                                     '('||t1.[{"]||','||t1.[".join(col_names)}]||')',
                                     'Error' ,
@@ -186,13 +206,13 @@ def check_min_max_values(conn):
     """Based on min_max_constraints  data structure, it validates that all max values should not be
     less than min values"""
     for table_name, min_column, max_column in min_max_constraints:
-        table_columns = list()
+        table_columns = []
         table_columns.append(max_column)
-        query = f""" select  DISTINCT 
-                                '{table_name}', 
-                                '{",".join(table_columns)}', 
-                                 [{"]||', '||[".join(table_columns)}], 
-                                'Error', 
+        query = f""" select  DISTINCT
+                                '{table_name}',
+                                '{",".join(table_columns)}',
+                                 [{"]||', '||[".join(table_columns)}],
+                                'Error',
                                 'Value should be numeric else INF'
                         from {table_name}
                         WHERE CASE
@@ -205,10 +225,10 @@ def check_min_max_values(conn):
 
         table_columns.append(min_column)
         query = f"""    select  DISTINCT
-                                '{table_name}', 
-                                '{",".join(table_columns)}', 
-                                 [{"]||', '||[".join(table_columns)}], 
-                                'Error', 
+                                '{table_name}',
+                                '{",".join(table_columns)}',
+                                 [{"]||', '||[".join(table_columns)}],
+                                'Error',
                                 'Max Value should be greater than Min Value'
                         from {table_name}
                         where ifnull({max_column}, 0) != 'INF'
@@ -216,15 +236,15 @@ def check_min_max_values(conn):
         conn.execute(insert_query + query)
 
     for table_name, min_column, max_column in min_max_dates:
-        table_columns = list()
+        table_columns = []
         table_columns.append(max_column)
         table_columns.append(min_column)
 
         query = f"""    select  DISTINCT
-                                '{table_name}', 
-                                '{",".join(table_columns)}', 
-                                 [{"]||', '||[".join(table_columns)}], 
-                                'Error', 
+                                '{table_name}',
+                                '{",".join(table_columns)}',
+                                 [{"]||', '||[".join(table_columns)}],
+                                'Error',
                                 'Max Value should be greater than Min Value'
                         from {table_name}
                         where 1 = 1
@@ -241,44 +261,44 @@ def verify_numeric_values(conn):
     4. Based on boolean_values data structure, check if there are non booleans for such columns"""
     for table_name in positive_vals:
         for col_name in positive_vals[table_name]:
-            table_columns = list()
+            table_columns = []
             table_columns.append(col_name)
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                        [{"]||', '||[".join(table_columns)}], 
-                                        'Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                        [{"]||', '||[".join(table_columns)}],
+                                        'Error',
                                         '{col_name} should not be 0'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) = 0
                                 UNION
                                 select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}], 
-                                        'Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Error',
                                         'Cannot be negative value'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) < 0
                                 UNION
                                 select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}], 
-                                        'Warning', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Warning',
                                         'Please check your model, such high values are not advised'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) > 1000000"""
             conn.execute(insert_query + select_query)
     for table_name in null_or_positive:
         for col_name in null_or_positive[table_name]:
-            table_columns = list()
+            table_columns = []
             table_columns.append(col_name)
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                        [{"]||', '||[".join(table_columns)}], 
-                                        'Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                        [{"]||', '||[".join(table_columns)}],
+                                        'Error',
                                         '{col_name} should be non zero positive'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],1) AS Real) <= 0"""
@@ -286,23 +306,23 @@ def verify_numeric_values(conn):
 
     for table_name in non_negative_vals:
         for col_name in non_negative_vals[table_name]:
-            table_columns = list()
+            table_columns = []
             table_columns.append(col_name)
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}], 
-                                        'Negative Value Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Negative Value Error',
                                         'Cannot be  negative value'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) < 0"""
             conn.execute(insert_query + select_query)
 
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}],  
-                                        'Warning: Numerical Instability', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Warning: Numerical Instability',
                                         'Please check your model, such high values are not advised'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) > 1000000"""
@@ -310,13 +330,13 @@ def verify_numeric_values(conn):
 
     for table_name in max_1_values:
         for col_name in max_1_values[table_name]:
-            table_columns = list()
+            table_columns = []
             table_columns.append(col_name)
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}], 
-                                        'Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Error',
                                         'Cannot exceed 1'
                                 from [{table_name}]
                                 WHERE CAST(ifnull([{col_name}],0) AS Real) > 1"""
@@ -324,13 +344,13 @@ def verify_numeric_values(conn):
 
     for table_name in boolean_values:
         for col_name in boolean_values[table_name]:
-            table_columns = list()
+            table_columns = []
             table_columns.append(col_name)
             select_query = f"""select   DISTINCT
-                                        '{table_name}', 
-                                        '{",".join(table_columns)}', 
-                                         [{"]||', '||[".join(table_columns)}], 
-                                        'Error', 
+                                        '{table_name}',
+                                        '{",".join(table_columns)}',
+                                         [{"]||', '||[".join(table_columns)}],
+                                        'Error',
                                         'Please update 0/1 status'
                                 from [{table_name}]
                                 WHERE [{col_name}] not in (0,1)"""
@@ -402,7 +422,7 @@ def detect_bom_loop(conn):
                         (
                             select DISTINCT I_BOMRecipe.ItemId as from_item, I_Processes.ItemId as to_item
                             from I_Processes,
-                                 I_BOMRecipe 
+                                 I_BOMRecipe
                             WHERE I_Processes.BOMId = I_BOMRecipe.BOMId
                         )
                         SELECT t0.from_item, t0.to_item as to_item_0 """
@@ -443,10 +463,10 @@ def string_length_validation(conn):
         column_names = list(primary_keys[table_name])
 
         for column_name in column_names:
-            select_query = f""" SELECT DISTINCT '{table_name}', 
-                                '{column_name}', 
+            select_query = f""" SELECT DISTINCT '{table_name}',
+                                '{column_name}',
                                 [{column_name}],
-                                'Warning', 
+                                'Warning',
                                 'Column value exceeding maximum length of 255 chars'
                                 FROM [{table_name}]
                                 WHERE length([{column_name}]) > 255"""
@@ -472,14 +492,14 @@ def max_decimal_validation(conn, round_decimals=5):
 
             c_name = col_name[0]
             t_name = table_name[0]
-            select_query = f""" SELECT DISTINCT '{t_name}', 
-                                '{",".join(table_columns)}', 
+            select_query = f""" SELECT DISTINCT '{t_name}',
+                                '{",".join(table_columns)}',
                                 [{"]||', '||[".join(table_columns)}],
-                                'Warning', 
+                                'Warning',
                                 'Column value exceeding max {round_decimals} decimals'
                                 FROM [{t_name}]
                                 WHERE instr(CAST([{c_name}] as STRING), '.') > 0
-                                and   length(CAST([{c_name}] as STRING)) - 
+                                and   length(CAST([{c_name}] as STRING)) -
                                 instr(CAST([{c_name}] as STRING), '.') > {round_decimals}"""
             conn.execute(insert_query + select_query)
 
@@ -557,7 +577,7 @@ def split_ratio_validation(conn):
     """Check sum of MinSplitRatio in I_TransportationPolicy table and I_Processes table
     should not be greater than 1"""
     select_errors = """SELECT 'I_Processes',
-                        '(ItemId, LocationId, ProcessId)', 
+                        '(ItemId, LocationId, ProcessId)',
                             '('||ItemId||','||LocationId||','||ProcessId||')',
                             'Error',
                             'Different split ratio across process steps'
@@ -614,11 +634,11 @@ def split_ratio_validation(conn):
     rows = conn.execute(row_check).fetchone()
     if rows:
         multi_period_query = """SELECT 'I_ProcessesPerPeriod',
-                                '(ItemId, LocationId, PeriodStart)', 
+                                '(ItemId, LocationId, PeriodStart)',
                                 '('||ItemId||','||LocationId||','||date(PeriodStart + julianday('1899-12-30'))||')',
                                 'Error',
                                 'Sum of MinSplitRatio should not be more than 1'
-                        FROM 
+                        FROM
                         (
                             SELECT I_Processes.ItemId,
                                 I_Processes.LocationId,
@@ -651,7 +671,7 @@ def split_ratio_validation(conn):
 
     tp_split_query = """select  'I_TransportationPolicy',
                                     '(ItemId, ToLocationId)',
-                                    '('||ItemId||','||ToLocationId||')' , 
+                                    '('||ItemId||','||ToLocationId||')' ,
                                     'LTSP Error',
                                     'Sum of MinSplitRatio should be less than 1'
                             from I_TransportationPolicy
@@ -675,7 +695,7 @@ def split_ratio_validation(conn):
     if rows:
         tp_split_query = """select  'I_TransportationPolicyPerPeriod',
                             '(ItemId, ToLocationId, PeriodStart)',
-                            '('||dt.ItemId||','||dt.ToLocationId||','||date(dp.PeriodStart + julianday('1899-12-30'))||')' , 
+                            '('||dt.ItemId||','||dt.ToLocationId||','||date(dp.PeriodStart + julianday('1899-12-30'))||')' ,
                             'Error',
                             CASE WHEN ROUND(SUM(ifnull(dtp.MinSplitRatio, 0)),3) <= 1 THEN
                                 'Split factors information incomplete in I_TransportationPolicyPerPeriod vs. I_TransportationPolicy'
@@ -697,9 +717,9 @@ def split_ratio_validation(conn):
                     HAVING    ROUND(SUM(ifnull(dtp.MinSplitRatio, dt.MinSplitRatio)),9) > 1"""
         conn.execute(insert_query + tp_split_query)
 
-    zero_production = """SELECT 'I_TransportationPolicyPerPeriod', 
+    zero_production = """SELECT 'I_TransportationPolicyPerPeriod',
                         '(ItemId, FromLocationId, ToLocationId, PeriodStart)',
-                        '('||t1.ItemId||','||t1.LocationId||','||t1.ToLocationId||','||date(t1.PeriodStart + julianday('1899-12-30'))||')' , 
+                        '('||t1.ItemId||','||t1.LocationId||','||t1.ToLocationId||','||date(t1.PeriodStart + julianday('1899-12-30'))||')' ,
                         'Warning',
                         '0 MaxProduction but non zero MinSplitRatio from this location'
                     FROM

@@ -1,12 +1,10 @@
-
-
 def main(conn):
     """Populate periods in O_Period table based on I_ModelSetup table"""
     conn.execute("DELETE FROM O_Period")
     query = """INSERT INTO O_Period (PeriodIdx, PeriodStart, PeriodEnd)
                     with recursive cnt(x)
                     AS
-                        ( 
+                        (
                         Values(0)
                         UNION ALL
                         select x + 1

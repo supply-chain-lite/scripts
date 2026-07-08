@@ -22,7 +22,8 @@ def main():
 
     if thisDB is None:
         print(
-            "No database path provided. Please use the --db argument to specify the path to the SQLite database."
+            "No database path provided. Please use the --db argument to "
+            "specify the path to the SQLite database."
         )
         return
 

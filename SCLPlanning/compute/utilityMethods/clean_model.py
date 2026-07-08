@@ -20,7 +20,7 @@ def round_decimals(conn, round_decimals=6):
             update_query = f"""UPDATE [{t_name}]
                                 SET [{c_name}] = round([{c_name}], {round_decimals})
                                 WHERE instr(CAST([{c_name}] as STRING), '.') > 0
-                                and   length(CAST([{c_name}] as STRING)) - 
+                                and   length(CAST([{c_name}] as STRING)) -
                                    instr(CAST([{c_name}] as STRING), '.') > {round_decimals}
                                 and   round([{c_name}], {round_decimals}) != 0"""
             conn.execute(update_query)
@@ -47,8 +47,8 @@ bom_select_query = """select distinct dob.ItemId, dob.LocationId
                             I_InventoryPolicy di,
                             I_Processes dop,
                             I_BOMRecipe dob
-                        LEFT JOIN 
-                            TEMP.ActiveCombinations ac2 ON dob.ItemId = ac2.ItemId AND     
+                        LEFT JOIN
+                            TEMP.ActiveCombinations ac2 ON dob.ItemId = ac2.ItemId AND
                             dob.LocationId = ac2.LocationId
                         WHERE ac.ItemId = di.ItemId
                         AND   ac.LocationId = di.LocationId
@@ -94,9 +94,9 @@ def create_combinations(conn):
                                 I_ForecastOrders.LocationId
                 FROM I_ForecastOrders
                     LEFT JOIN
-            I_ForecastRegistration ON I_ForecastOrders.ItemId = I_ForecastRegistration.ForecastItemId AND 
-                                        I_ForecastOrders.LocationId = I_ForecastRegistration.LocationId AND 
-                                        I_ForecastOrders.ForecastArrivalDate >= I_ForecastRegistration.StartDate AND 
+            I_ForecastRegistration ON I_ForecastOrders.ItemId = I_ForecastRegistration.ForecastItemId AND
+                                        I_ForecastOrders.LocationId = I_ForecastRegistration.LocationId AND
+                                        I_ForecastOrders.ForecastArrivalDate >= I_ForecastRegistration.StartDate AND
                                         I_ForecastOrders.ForecastArrivalDate <= I_ForecastRegistration.EndDate
                 WHERE I_ForecastOrders.Quantity > 0"""
     conn.execute(query)
@@ -139,10 +139,10 @@ def propogate_distribution(conn):
                         FROM TEMP.ActiveCombinations ac,
                             I_TransportationPolicy dt
                             LEFT JOIN
-                            TEMP.ActiveCombinations ac2 ON dt.ItemId = ac2.ItemId AND 
+                            TEMP.ActiveCombinations ac2 ON dt.ItemId = ac2.ItemId AND
                                                         dt.FromLocationId = ac2.LocationId
-                        WHERE ac.ItemId = dt.ItemId AND 
-                            ac.LocationId = dt.ToLocationId AND 
+                        WHERE ac.ItemId = dt.ItemId AND
+                            ac.LocationId = dt.ToLocationId AND
                             ac2.ItemId IS NULL"""
         conn.execute(add_query)
         ct = conn.execute("select changes()").fetchone()[0]
@@ -180,7 +180,7 @@ def delete_inactives(conn):
     # We will now delete all other combinations from different tables except records in TEMP.ActiveCombinations table,
     for table_name in table_names:
         delete_query = f"""DELETE FROM {table_name}
-                        WHERE rowid in 
+                        WHERE rowid in
                         (
                         select dbi.rowid
                         from {table_name} dbi
@@ -207,7 +207,7 @@ def delete_inactives(conn):
     conn.execute(delete_locations)
 
     delete_registration_calendar = """DELETE FROM I_ForecastRegistration
-                                        WHERE rowid in 
+                                        WHERE rowid in
                                         (
                                         select dbi.rowid
                                         from I_ForecastRegistration dbi
@@ -235,7 +235,7 @@ def delete_inactives(conn):
                             SELECT dbi.rowid
                             FROM I_ResourceMaster dbi
                                 LEFT JOIN
-                                I_Processes sc ON dbi.ResourceId = sc.ResourceId AND 
+                                I_Processes sc ON dbi.ResourceId = sc.ResourceId AND
                                                             dbi.LocationId = sc.LocationId
                             WHERE sc.ItemId IS NULL
                         )"""
@@ -246,7 +246,7 @@ def delete_inactives(conn):
                             SELECT dbi.rowid
                             FROM I_BOMRecipe dbi
                                 LEFT JOIN
-                                I_Processes sc ON dbi.BOMId = sc.BOMId AND 
+                                I_Processes sc ON dbi.BOMId = sc.BOMId AND
                                                             dbi.LocationId = sc.LocationId
                             WHERE sc.ItemId IS NULL
                         )"""
@@ -269,7 +269,7 @@ def delete_inactives(conn):
     for table_name in dt_dict:
         for location_column in dt_dict[table_name]:
             delete_query = f"""DELETE FROM {table_name}
-                        WHERE rowid in 
+                        WHERE rowid in
                         (
                         select dbi.rowid
                         from {table_name} dbi
@@ -296,7 +296,7 @@ def delete_inactives(conn):
                             WHERE rowid in
                             (
                             SELECT rowid
-                            FROM I_Processes 
+                            FROM I_Processes
                             WHERE BOMId is not null
                             AND   BOMId not in (SELECT BOMId FROM I_BOMRecipe)
                             )"""

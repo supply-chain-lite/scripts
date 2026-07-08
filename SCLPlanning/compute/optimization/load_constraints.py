@@ -248,15 +248,20 @@ def minimize_inventory_shortfall(
     prob.objective = inv_shortfall_objective
     solver = HiGHS()
     prob.solve(solver)
-    optimal_value = round(prob.objective.value(), 5)
-    update_objective(
-        conn, LpStatus[prob.status], "Inventory Shortfall Optimization", optimal_value
-    )
-    if LpStatus[prob.status] == "Optimal":
+    status = LpStatus[prob.status]
+    if status == "Optimal":
+        optimal_value = round(prob.objective.value(), 5)
+        update_objective(
+            conn, status, "Inventory Shortfall Optimization", optimal_value
+        )
         if optimal_value <= 0:
             prob += inv_shortfall_objective <= 0, "inv_shortfall"
         else:
             prob += inv_shortfall_objective <= optimal_value + 1, "inv_shortfall"
+    else:
+        update_objective(
+            conn, status, "Inventory Shortfall Optimization", None
+        )
 
     prob.objective = prob_objective
     return prob, inv_shortfall
@@ -267,13 +272,16 @@ def minimize_demand_shortfall(conn, prob, shortfall_objective):
     prob.objective = shortfall_objective
     solver = HiGHS()
     prob.solve(solver)
-    optimal_val = round(prob.objective.value(), 5)
-    update_objective(conn, LpStatus[prob.status], "Total Demand Shortfall", optimal_val)
-    if LpStatus[prob.status] == "Optimal":
+    status = LpStatus[prob.status]
+    if status == "Optimal":
+        optimal_val = round(prob.objective.value(), 5)
+        update_objective(conn, status, "Total Demand Shortfall", optimal_val)
         if optimal_val <= 0:
             prob += shortfall_objective <= 0, "dem_shortfall"
         else:
             prob += shortfall_objective <= optimal_val + 1, "dem_shortfall"
+    else:
+        update_objective(conn, status, "Total Demand Shortfall", None)
     prob.objective = prob_objective
     return prob
 
@@ -299,34 +307,38 @@ def minimize_production_shortfall(conn, prob, production_dict):
 
             prob += production_dict[item][location][period] + var >= min_prod
 
-    shortfall_var = list(
+    shortfall_var = [
         shortfall_dict[item][location][period]
         for item in shortfall_dict
         for location in shortfall_dict[item]
         for period in shortfall_dict[item][location]
-    )
+    ]
     if len(shortfall_var) == 0:
         return prob
     prob_objective = prob.objective
     prob.objective = lpSum(shortfall_var)
     solver = HiGHS()
     prob.solve(solver)
-    update_objective(
-        conn,
-        LpStatus[prob.status],
-        "Total Production Shortfall",
-        round(prob.objective.value(), 4),
-    )
-    for item in shortfall_dict:
-        for location in shortfall_dict[item]:
-            for period in shortfall_dict[item][location]:
-                var = shortfall_dict[item][location][period]
-                var_val = var.varValue
-                if var_val <= 0:
-                    prob += var == 0
-                else:
-                    print(item, location, period, var_val)
-                    prob += var <= var_val + 0.0001
+    status = LpStatus[prob.status]
+    if status == "Optimal":
+        update_objective(
+            conn,
+            status,
+            "Total Production Shortfall",
+            round(prob.objective.value(), 4),
+        )
+        for item in shortfall_dict:
+            for location in shortfall_dict[item]:
+                for period in shortfall_dict[item][location]:
+                    var = shortfall_dict[item][location][period]
+                    var_val = var.varValue
+                    if var_val <= 0:
+                        prob += var == 0
+                    else:
+                        print(item, location, period, var_val)
+                        prob += var <= var_val + 0.0001
+    else:
+        update_objective(conn, status, "Total Production Shortfall", None)
 
     prob.objective = prob_objective
     return prob
@@ -336,14 +348,17 @@ def optimize_initial_inventory(conn, prob, initial_inv_objective):
     prob_objective = prob.objective
     prob.objective = initial_inv_objective
     prob.solve()
-    update_objective(
-        conn,
-        LpStatus[prob.status],
-        "Initial Inventory Optimization",
-        round(prob.objective.value(), 4),
-    )
-    if LpStatus[prob.status] == "Optimal":
+    status = LpStatus[prob.status]
+    if status == "Optimal":
+        update_objective(
+            conn,
+            status,
+            "Initial Inventory Optimization",
+            round(prob.objective.value(), 4),
+        )
         optimal_val = round(prob.objective.value(), 5) + 1
         prob += initial_inv_objective <= optimal_val, "initial_inv_shortfall"
+    else:
+        update_objective(conn, status, "Initial Inventory Optimization", None)
     prob.objective = prob_objective
     return prob

@@ -1,16 +1,16 @@
 from ..sql_connector import insert_log
 from .populate_periods import main as populate_periods
 
-bom_select_query = """SELECT t2.FromItemId, t2.ToItemId, t2.LocationId, 
+bom_select_query = """SELECT t2.FromItemId, t2.ToItemId, t2.LocationId,
                                 sum(t2.usageQuantity * da.Quantity) as Quantity
                                 FROM
                                 (
-                                SELECT t1.ItemId as ToItemId, t1.LocationId, 
+                                SELECT t1.ItemId as ToItemId, t1.LocationId,
                                 db.ItemId as FromItemId, usageQuantity
                                 FROM
                                 (
-                                    select  dop.ItemId, 
-                                            dop.LocationId, 
+                                    select  dop.ItemId,
+                                            dop.LocationId,
                                             dop.BOMId,
                                             min(dop.rowid) as rid
                                     from I_Processes dop,
@@ -39,9 +39,9 @@ bom_select_query = """SELECT t2.FromItemId, t2.ToItemId, t2.LocationId,
 
 def main(conn):
     """This method only works if there is only one sourcing option for each inventory"""
-    """ This method will first add demand based on D_ForecastOrderItem table and then add upstream 
+    """ This method will first add demand based on D_ForecastOrderItem table and then add upstream
     dependent demand based on propogate_distribution and propogate_BOM methods
-    It will also maintain a fulfilled column in O_DemandAnalysis table to keep track of which 
+    It will also maintain a fulfilled column in O_DemandAnalysis table to keep track of which
     demands are already satisfied"""
 
     insert_log(conn, f"{'-' * 5} Demand Propagation Started {'-' * 5}")
@@ -113,17 +113,17 @@ def propogate_distribution(conn):
                                                     (select ItemId, ToLocationId, COUNT(DISTINCT FromLocationId) AS CT
                                                     from I_TransportationPolicy
                                                     GROUP BY ItemId, ToLocationId) t4
-                                                WHERE t1.ItemId = t2.ItemId AND 
-                                                    t1.ItemId = t3.ItemId AND 
-                                                    t1.ItemId = t4.ItemId AND 
-                                                    t1.FromLocationId = t2.LocationId AND 
+                                                WHERE t1.ItemId = t2.ItemId AND
+                                                    t1.ItemId = t3.ItemId AND
+                                                    t1.ItemId = t4.ItemId AND
+                                                    t1.FromLocationId = t2.LocationId AND
                                                     t1.ToLocationId = t3.LocationId and
                                                     t1.ToLocationId = t4.ToLocationId
                                                 GROUP BY t1.ItemId,
                                                          t1.FromLocationId,
                                                          t1.ToLocationId
                                         )
-                                        I_TransportationPolicy ON da.ItemId = I_TransportationPolicy.ItemId AND 
+                                        I_TransportationPolicy ON da.ItemId = I_TransportationPolicy.ItemId AND
                                                             da.LocationId = I_TransportationPolicy.ToLocationId
                                     WHERE I_TransportationPolicy.FromLocationId IS NOT NULL
                                     GROUP BY I_TransportationPolicy.ItemId,
@@ -183,7 +183,7 @@ def aggregate_demand_analysis(conn):
 
     query = """CREATE TABLE temp.temp_v
                 AS
-                select ItemId, LocationId,  sum(quantity) as Quantity, 
+                select ItemId, LocationId,  sum(quantity) as Quantity,
                 max(FulFilledQuantity) as FulFilledQuantity, Max(Iteration) as Iteration
                 from O_DemandAnalysis
                 group by ItemId, LocationId
@@ -193,7 +193,7 @@ def aggregate_demand_analysis(conn):
 
     conn.execute("DELETE FROM O_DemandAnalysis;")
 
-    query = """Insert into O_DemandAnalysis(ItemId, LocationId, Quantity, 
+    query = """Insert into O_DemandAnalysis(ItemId, LocationId, Quantity,
                 FulFilledQuantity, Iteration)
                 select ItemId, LocationId, Quantity, FulFilledQuantity, Iteration
                 FROM  temp.temp_v"""
@@ -206,7 +206,7 @@ def check_for_loops(conn):
     query = """select count(*)
                 from O_ModelValidation
                 WHERE ErrorType  = 'Error'
-                AND   ErrorMsg in ('Please check circular relations in TransportationPolicy',  
+                AND   ErrorMsg in ('Please check circular relations in TransportationPolicy',
                     'Please check circular relations in BOMRecipe')"""
     row = conn.execute(query).fetchone()
     return row[0]

@@ -1,6 +1,21 @@
 from pulp import LpContinuous, LpVariable, lpSum
 
-from .queries import *
+from .queries import (
+    expiry_inv_sql,
+    get_bom_sql,
+    get_combinations_sql,
+    get_demand_sql,
+    get_flow_sql,
+    get_inventory_sql,
+    get_periods_sql,
+    get_processes_sql,
+    get_production_sql,
+    get_resources_sql,
+    get_stocking_locations_sql,
+    initial_inv_sql,
+    reg_demand_sql,
+    update_entry_date_sql,
+)
 
 
 def generate_demand_var(conn):
@@ -73,10 +88,7 @@ def generate_flow_var(prob, conn, periods, holding_cost):
         min_ratio,
         max_ratio,
     ) in conn.execute(get_flow_sql):
-        if max_qty == "INF":
-            max_qty = None
-        else:
-            max_qty = float(max_qty)
+        max_qty = None if max_qty == "INF" else float(max_qty)
         var = LpVariable(
             name=f"flow_{item}_{from_location}_{to_location}_{mode}_{period}",
             lowBound=min_qty,
@@ -114,10 +126,7 @@ def generate_flow_var(prob, conn, periods, holding_cost):
                 holding_cost.get(item, {}).get(to_location, 0) * var * lead_time_int
             )
 
-        if max_ratio == "INF":
-            max_ratio = None
-        else:
-            max_ratio = float(max_ratio)
+        max_ratio = None if max_ratio == "INF" else float(max_ratio)
 
         if min_ratio > 0 or max_ratio is not None:
             if item not in split_ratio_dict:
@@ -222,10 +231,7 @@ def generate_inventory_var(conn):
         holding_cost,
         product_value,
     ) in conn.execute(get_inventory_sql):
-        if max_inventory == "INF":
-            max_inventory = None
-        else:
-            max_inventory = float(max_inventory)
+        max_inventory = None if max_inventory == "INF" else float(max_inventory)
         min_inventory = float(min_inventory)
         if min_inventory == max_inventory:
             var = min_inventory
@@ -264,10 +270,7 @@ def get_master_data(conn):
 def get_production_var(conn):
     production_dict = {}
     for item, location, period, min_prod, max_prod in conn.execute(get_production_sql):
-        if max_prod == "INF":
-            max_prod = None
-        else:
-            max_prod = float(max_prod)
+        max_prod = None if max_prod == "INF" else float(max_prod)
         min_prod = float(min_prod)
         if max_prod == 0:
             var = 0
@@ -425,10 +428,7 @@ def get_process_var(prob, conn, production_dict):
 
         objective_expr += prod_cost * var
 
-        if max_ratio == "INF":
-            max_ratio = None
-        else:
-            max_ratio = float(max_ratio)
+        max_ratio = None if max_ratio == "INF" else float(max_ratio)
 
         if min_ratio > 0 or max_ratio is not None:
             if item not in split_ratio_dict:
@@ -564,7 +564,7 @@ def get_bom_var(prob, conn, process_dict):
 
 def get_reg_cal_demand(prob, conn, demand_dict):
     reg_demand_dict = {}
-    for item, location, period, demand_item, qty in conn.execute(reg_demand_sql):
+    for item, location, period, demand_item, _qty in conn.execute(reg_demand_sql):
         if period not in demand_dict.get(demand_item, {}).get(location, {}):
             continue
         var = LpVariable(

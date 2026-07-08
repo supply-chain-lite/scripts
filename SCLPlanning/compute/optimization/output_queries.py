@@ -5,23 +5,23 @@ flow_sql = """insert into O_Transportation (ItemId, FromLocationId, ToLocationId
 production_sql = """insert into O_Production (ItemId, LocationId, ProcessId,
                         StartDate,  ProductionQuantity) Values ( ?, ?, ?, ?, ?)"""
 
-inventory_sql = """insert into O_Inventory (ItemId, LocationId, StartDate,  
+inventory_sql = """insert into O_Inventory (ItemId, LocationId, StartDate,
                         OpeningInventory, EndingInventory, ShortFallInventory, InboundStock, OutboundStock,
-                         ProductionQuantity, SatisfiedDemand, Demand, RegistrationInbound, 
-                         RegistrationOutbound, ConsumedQuantity, RequiredInventory, IncomingStock, 
-                         InTransitInventory, InReleaseInventory, ExpiredQuanity ) 
+                         ProductionQuantity, SatisfiedDemand, Demand, RegistrationInbound,
+                         RegistrationOutbound, ConsumedQuantity, RequiredInventory, IncomingStock,
+                         InTransitInventory, InReleaseInventory, ExpiredQuanity )
                         Values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)"""
 
-initial_inv_sql = """insert into O_InitialInventory (ItemId, LocationId, Quantity) 
+initial_inv_sql = """insert into O_InitialInventory (ItemId, LocationId, Quantity)
                         Values (?, ?, ?)"""
 
-reg_sql = """insert into O_ForecastRegistration (ItemId, LocationId, StartDate,  
-                        ForecastItemId, SatisfiedQuantity) 
+reg_sql = """insert into O_ForecastRegistration (ItemId, LocationId, StartDate,
+                        ForecastItemId, SatisfiedQuantity)
                         Values (?, ?, ?, ?, ?)"""
 
 update_period_end = """UPDATE O_Transportation
                         set EndDate = date(StartDate, TransportationLeadTime)
-                        FROM 
+                        FROM
                         (
                        select df.rowid as rid,
                             CASE WHEN dm.TimeFrequency = 'Daily'
@@ -49,15 +49,15 @@ update_period_end = """UPDATE O_Transportation
 update_intransit_inventory = """UPDATE O_Inventory
                                 Set InTransitInventory = t1.Qty
                                 FROM (
-                                    select  ItemId, 
+                                    select  ItemId,
                                             ToLocationId,
                                             dp.PeriodStart,
-                                            sum(FlowQuantity) as Qty  
+                                            sum(FlowQuantity) as Qty
                                     from O_Transportation df,
                                          O_Period dp
                                     WHERE dp.PeriodStart >= df.StartDate
                                     and   dp.PeriodStart < df.EndDate
-                                    GROUP BY ItemId, 
+                                    GROUP BY ItemId,
                                             ToLocationId,
                                             dp.PeriodStart
                                 ) t1
@@ -69,12 +69,12 @@ update_ordered_quantity = """UPDATE O_Inventory Set OrderedQuantity = 0;
                                 UPDATE O_Inventory
                                 Set OrderedQuantity = t1.Qty
                                 FROM (
-                                    select  ItemId, 
+                                    select  ItemId,
                                             ToLocationId,
                                             StartDate,
-                                            sum(FlowQuantity) as Qty  
+                                            sum(FlowQuantity) as Qty
                                     from O_Transportation df
-                                    GROUP BY ItemId, 
+                                    GROUP BY ItemId,
                                             ToLocationId,
                                             StartDate
                                 ) t1
@@ -127,7 +127,7 @@ update_inrelease_inventory = """UPDATE O_Inventory
 
 update_production_cost = """UPDATE O_Production
                             Set ProductionCost = ProductionQuantity * t1.UnitOperationCost
-                            FROM 
+                            FROM
                                 (
                                     SELECT ProcessId, ItemId, LocationId, SUM(ifnull(UnitOperationCost,0)) UnitOperationCost
                                     From I_Processes

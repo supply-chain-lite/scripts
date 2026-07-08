@@ -1,5 +1,17 @@
 from ..sql_connector import insert_log
-from .output_queries import *
+from .output_queries import (
+    flow_sql,
+    initial_inv_sql,
+    inventory_sql,
+    production_sql,
+    reg_sql,
+    update_inrelease_inventory,
+    update_intransit_inventory,
+    update_ordered_quantity,
+    update_period_end,
+    update_production_cost,
+    update_transportation_cost,
+)
 from .queries import ss_sql
 
 
@@ -40,7 +52,7 @@ def main(
     insert_log(conn, "Output import started")
 
     ss_requirement = {}
-    query = "select DOSWindowStartPeriod from I_ModelSetup"
+    query = "select ifnull(DOSWindowStartPeriod,1) from I_ModelSetup"
     n = conn.execute(query).fetchone()[0]
 
     for item, location, period, prd_idx, dos_window, ss_req in conn.execute(ss_sql):

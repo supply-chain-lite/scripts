@@ -289,7 +289,7 @@ duplicate_processes = """SELECT  'I_Processes',
                             'ProcessId associated with multiple Item, Locations'
                     FROM I_Processes
                     GROUP BY ProcessId
-                    having count(DISTINCT ItemId||LocationId) > 1
+                    having count(DISTINCT ItemId||'-'||LocationId) > 1
                     UNION
                     SELECT  'I_Processes',
                             'BOMId',
@@ -299,7 +299,7 @@ duplicate_processes = """SELECT  'I_Processes',
                     FROM I_Processes
                     WHERE BOMId is not null
                     GROUP BY BOMId
-                    having count(DISTINCT ItemId||LocationId) > 1
+                    having count(DISTINCT ItemId||'-'||LocationId) > 1
                     UNION
                     SELECT  'I_Processes',
                             'ProcessId',

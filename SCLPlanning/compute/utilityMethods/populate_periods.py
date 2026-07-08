@@ -15,24 +15,24 @@ def main(conn):
                     select x, CASE WHEN TimeFrequency = 'Daily'
                         THEN date(I_ModelSetup.StartDate, '+'||x||' days')
                         WHEN TimeFrequency = 'Weekly'
-                        THEN date(I_ModelSetup.StartDate, '+'||x * 7||' days')
+                        THEN date(I_ModelSetup.StartDate, '+'||(x * 7)||' days')
                         WHEN TimeFrequency = 'Monthly'
                         THEN date(I_ModelSetup.StartDate, '+'||x||' months')
                         WHEN TimeFrequency = 'Quarterly'
-                        THEN date(I_ModelSetup.StartDate, '+'||x * 3||' months')
+                        THEN date(I_ModelSetup.StartDate, '+'||(x * 3)||' months')
                         WHEN TimeFrequency = 'Yearly'
-                        THEN date(I_ModelSetup.StartDate, '+'||x * 12||' months')
+                        THEN date(I_ModelSetup.StartDate, '+'||(x * 12)||' months')
                         end as periodStartDate,
                         CASE WHEN TimeFrequency = 'Daily'
-                        THEN date(I_ModelSetup.StartDate, '+'||x+1||' days')
+                        THEN date(I_ModelSetup.StartDate, '+'||(x+1)||' days')
                         WHEN TimeFrequency = 'Weekly'
-                        THEN date(I_ModelSetup.StartDate, '+'||(x+1) * 7||' days')
+                        THEN date(I_ModelSetup.StartDate, '+'||((x+1) * 7)||' days')
                         WHEN TimeFrequency = 'Monthly'
-                        THEN date(I_ModelSetup.StartDate, '+'||(x+1)||' months')
+                        THEN date(I_ModelSetup.StartDate, '+'||((x+1))||' months')
                         WHEN TimeFrequency = 'Quarterly'
-                        THEN date(I_ModelSetup.StartDate, '+'||(x+1) * 3||' months')
+                        THEN date(I_ModelSetup.StartDate, '+'||((x+1) * 3)||' months')
                         WHEN TimeFrequency = 'Yearly'
-                        THEN date(I_ModelSetup.StartDate, '+'||(x+1) * 12||' months')
+                        THEN date(I_ModelSetup.StartDate, '+'||((x+1) * 12)||' months')
                         end as periodEndDate
                     from cnt, I_ModelSetup"""
     conn.execute(query)

@@ -259,9 +259,7 @@ def minimize_inventory_shortfall(
         else:
             prob += inv_shortfall_objective <= optimal_value + 1, "inv_shortfall"
     else:
-        update_objective(
-            conn, status, "Inventory Shortfall Optimization", None
-        )
+        update_objective(conn, status, "Inventory Shortfall Optimization", None)
 
     prob.objective = prob_objective
     return prob, inv_shortfall
@@ -332,7 +330,7 @@ def minimize_production_shortfall(conn, prob, production_dict):
                 for period in shortfall_dict[item][location]:
                     var = shortfall_dict[item][location][period]
                     var_val = var.varValue
-                    if var_val <= 0:
+                    if not var_val or var_val <= 0:
                         prob += var == 0
                     else:
                         print(item, location, period, var_val)

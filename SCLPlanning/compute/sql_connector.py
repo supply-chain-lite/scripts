@@ -12,11 +12,11 @@ class sql_connect:
         self.cursor.execute("begin")
         return scc_cursor(self.cursor, self.db_name)
 
-    def __exit__(self, exception_type, exception_value, traceback_val):
+    def __exit__(self, exception_type, _exception_value, _traceback_val):
         if exception_type:
             with contextlib.suppress(BaseException):
                 self.cursor.execute("ROLLBACK")
-            self.cursor.close()
+                self.cursor.close()
         else:
             self.cursor.execute("COMMIT")
             self.cursor.close()

@@ -384,6 +384,7 @@ def run_validation_queries(conn):
 
 def detect_transport_loop(conn):
     """Check if there are any loops in I_TransportationPolicy table"""
+    this_insert_query = insert_query + " Values (?, ?, ?, ?, ?)"
     select_query = "select DISTINCT t0.ItemId, t0.FromLocationId, t0.ToLocationId "
     from_query = " from I_TransportationPolicy t0 "
     where_query = " WHERE 1 = 1 "
@@ -409,7 +410,7 @@ def detect_transport_loop(conn):
                         "Error",
                         "Please check circular relations in TransportationPolicy",
                     )
-                    conn.execute(insert_query, insert_tpl)
+                    conn.execute(this_insert_query, insert_tpl)
                 ct = 0
         i += 1
     insert_log(conn, "Transportation loop check completed")
@@ -417,6 +418,7 @@ def detect_transport_loop(conn):
 
 def detect_bom_loop(conn):
     """Check if there are any loops in I_Processes, I_BOMRecipe table"""
+    this_insert_query = insert_query + " Values (?, ?, ?, ?, ?)"
     select_query = """WITH temp_bom
                         AS
                         (
@@ -450,7 +452,7 @@ def detect_bom_loop(conn):
                         "Error",
                         "Please check circular relations in BOMRecipe",
                     )
-                    conn.execute(insert_query, insert_tpl)
+                    conn.execute(this_insert_query, insert_tpl)
                 ct = 0
         i += 1
     insert_log(conn, "BOM loop check completed")
@@ -553,7 +555,7 @@ def cost_validation(conn):
                 ) t1,
                 I_InventoryPolicy di
                 WHERE t1.output_item = di.ItemId
-                AND   t1.LocationId = t1.LocationId
+                AND   t1.LocationId = di.LocationId
                 and   t1.min_cost > di.InventoryUnitCost"""
     conn.execute(insert_query + select_query)
 

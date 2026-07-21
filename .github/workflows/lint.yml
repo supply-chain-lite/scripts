@@ -30,4 +30,4 @@ jobs:
         run: uv run ruff check --locked
 
       - name: Ruff format check
-        run: uv run ruff format --check -- locaked
+        run: uv run ruff format --check -- locked

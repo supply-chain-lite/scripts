@@ -2,7 +2,7 @@ BEGIN TRANSACTION;
 
 ---- CL TABLES Start
 CREATE TABLE T_QueryLogs (
-	LogTime      VARCHAR DEFAULT (datetime('now', 'localtime') ),
+	LogTime      VARDATE DEFAULT (datetime('now', 'localtime') ),
 	QuerySQL     VARCHAR,
 	QueryMsg     VARCHAR
 );
@@ -13,7 +13,7 @@ CREATE TABLE T_TaskLogs (
         TaskName        VARCHAR NOT NULL,
         ProcessId       VARCHAR,
         TaskStatus      VARCHAR,
-        StartDate       VARCHAR DEFAULT (datetime('now', 'localtime') ),
+        StartDate       VARDATE DEFAULT (datetime('now', 'localtime') ),
         EndDate         VARCHAR,
         ErrorMsg        VARCHAR,
         Alerted         INTEGER DEFAULT (0),
@@ -60,55 +60,19 @@ CREATE TABLE S_TaskMaster (
 	TaskOutput	        VARCHAR
 );
 
-CREATE TABLE S_ExecutionFiles (
-	FileId	            INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-	FileName	        VARCHAR,
-	FileLabel   	    VARCHAR,
-    FilePath            VARCHAR UNIQUE,
-    FileData            VARCHAR,
-	Status	            VARCHAR DEFAULT ('Active')	
-);
 
+-- Table: S_DataFiles
 CREATE TABLE S_DataFiles (
 	FileId	            INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-	FileName	        VARCHAR,
-	FileType   	        VARCHAR,
-    FileBlob            BLOB NOT NULL,
-	Status	            VARCHAR DEFAULT ('Active'),
-    UNIQUE(FileName,FileType)	
+	FileName	        VARCHAR NOT NULL,
+	FileType   	        VARCHAR NOT NULL,
+    FileExtension       VARCHAR NOT NULL,
+    UploadedFileName    VARCHAR,
+    FileBlob            BLOB,
+    LastUpdated         VARDATE DEFAULT (datetime('now', 'localtime') ),
+    UNIQUE(FileName)	
 );
 
--- Table: S_NotebookContent
-CREATE TABLE S_NotebookContent (
-    CellId         INTEGER NOT NULL
-                           PRIMARY KEY AUTOINCREMENT,
-    Name           VARCHAR,
-    NotebookId     INTEGER NOT NULL,
-    CellContent    VARCHAR,
-    CellType       VARCHAR,
-    CreationDate   VARCHAR DEFAULT (datetime('now', 'localtime') ),
-    LastUpdateDate VARCHAR DEFAULT (datetime('now', 'localtime') ) 
-);
-
-
--- Table: S_Notebooks
-CREATE TABLE S_Notebooks (
-    NotebookId     INTEGER NOT NULL
-                           PRIMARY KEY AUTOINCREMENT,
-    Name           VARCHAR,
-    Type           VARCHAR,
-    Status         VARCHAR DEFAULT 'Active',
-    CreationDate   VARCHAR DEFAULT (datetime('now', 'localtime') ),
-    LastUpdateDate VARCHAR DEFAULT (datetime('now', 'localtime') ) 
-);
-
-
-CREATE TABLE S_PackageWheels (
-	WheelId	            INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-	WheelName	        VARCHAR UNIQUE,
-    WheelBlob            BLOB NOT NULL,
-	Status	            VARCHAR DEFAULT ('Active')	
-);
 
 CREATE VIEW V_TEMPV
 AS SELECT 1;
@@ -117,8 +81,6 @@ AS SELECT 1;
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('ModelIcon', 'fas fa-cube');
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('ModelName', 'Supply Planning DB');
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('DBVersion', '1.0.3');
-
-INSERT INTO S_ExecutionFiles VALUES(1,'requirements.txt',NULL,'requirements.txt',replace('urllib3\nPillow\npandas\nsqlite3\npulp\nhighspy','\n',char(10)),'Active');
 
 ---- CL TABLES End
 
@@ -155,7 +117,7 @@ CREATE TABLE I_LocationMaster (
 -- Table: I_ModelSetup
 CREATE TABLE I_ModelSetup (
     ModelName        VARCHAR,
-    StartDate        VARCHAR,
+    StartDate        VARDATE,
     TimeFrequency    VARCHAR,
     NumberOfPeriods  NUMERIC,
     InterestRate     NUMERIC DEFAULT (0.12),
@@ -175,7 +137,7 @@ CREATE TABLE I_ForecastOrders (
     OrderId             VARCHAR,
     ItemId              VARCHAR,
     LocationId          VARCHAR,
-    ForecastArrivalDate VARCHAR,
+    ForecastArrivalDate VARDATE,
     Quantity            NUMERIC,
     SalesPrice          NUMERIC
 );
@@ -205,7 +167,7 @@ CREATE TABLE I_InventoryPolicy (
 CREATE TABLE I_InventoryPolicyPerPeriod (
     ItemId                VARCHAR,
     LocationId            VARCHAR,
-    StartDate             VARCHAR,
+    StartDate             VARDATE,
     MinEndingInventory    NUMERIC DEFAULT (0),
     MaxEndingInventory    VARCHAR DEFAULT ('INF'),
     MinProductionQuantity NUMERIC DEFAULT (0),
@@ -237,7 +199,7 @@ CREATE TABLE I_ProcessesPerPeriod (
     ProcessStep        VARCHAR,
     ItemId             VARCHAR,
     LocationId         VARCHAR,
-    StartDate          VARCHAR,
+    StartDate          VARDATE,
     UnitOperationTime  NUMERIC,
     Yield              NUMERIC DEFAULT 1,
     MinSplitRatio      NUMERIC,
@@ -259,7 +221,7 @@ CREATE TABLE I_ResourceMaster (
 -- Table: I_ResourcePerPeriod
 CREATE TABLE I_ResourcePerPeriod (
     ResourceId     VARCHAR,
-    StartDate      VARCHAR,
+    StartDate      VARDATE,
     SupplyCapacity VARCHAR,
     MinUtilization NUMERIC,
     MaxUtilization VARCHAR
@@ -271,8 +233,8 @@ CREATE TABLE I_OpeningStocks (
     ItemId       VARCHAR,
     LocationId   VARCHAR,
     Quantity     NUMERIC,
-    EntryDate    VARCHAR,
-    ExpiryDate   VARCHAR DEFAULT (72686) 
+    EntryDate    VARDATE,
+    ExpiryDate   VARDATE DEFAULT (72686) 
 );
 
 -- Table: I_TransportationPolicy
@@ -295,7 +257,7 @@ CREATE TABLE I_TransportationPolicyPerPeriod (
     FromLocationId          VARCHAR,
     ToLocationId            VARCHAR,
     ModeId                  VARCHAR,
-    StartDate               VARCHAR,
+    StartDate               VARDATE,
     MinQuantity             NUMERIC DEFAULT (0),
     MaxQuantity             VARCHAR DEFAULT ('INF'),
     MinSplitRatio           NUMERIC,
@@ -307,8 +269,8 @@ CREATE TABLE I_ForecastRegistration (
     ForecastItemId       VARCHAR,
     ItemId               VARCHAR,
     LocationId		     VARCHAR,
-    StartDate			 VARCHAR,
-    EndDate			     VARCHAR
+    StartDate			 VARDATE,
+    EndDate			     VARDATE
 );
 
 CREATE TABLE O_ModelValidation (
@@ -323,8 +285,8 @@ CREATE TABLE O_Transportation (
     ItemId                  VARCHAR,
     FromLocationId          VARCHAR,
     ToLocationId            VARCHAR,
-    StartDate               VARCHAR,
-    EndDate                 VARCHAR,
+    StartDate               VARDATE,
+    EndDate                 VARDATE,
     ModeId                  VARCHAR,
     FlowQuantity            NUMERIC,
     FlowTransportationCost  NUMERIC
@@ -333,7 +295,7 @@ CREATE TABLE O_Transportation (
 CREATE TABLE O_Inventory (
     ItemId                  VARCHAR,
     LocationId              VARCHAR,
-    StartDate               VARCHAR,
+    StartDate               VARDATE,
     OpeningInventory        NUMERIC,
     IncomingStock           NUMERIC,
     EndingInventory         NUMERIC,
@@ -345,7 +307,7 @@ CREATE TABLE O_Inventory (
     ProductionQuantity      NUMERIC,
     OrderedQuantity         NUMERIC,
     ConsumedQuantity        NUMERIC,
-    ExpiredQuanity          NUMERIC,
+    ExpiredQuantity          NUMERIC,
     SatisfiedDemand         NUMERIC,
     Demand                  NUMERIC,
     RegistrationOutbound    NUMERIC,
@@ -363,7 +325,7 @@ CREATE TABLE O_Production (
     ItemId                 VARCHAR,
     LocationId             VARCHAR,
     ProcessId              VARCHAR,
-    StartDate              VARCHAR,
+    StartDate              VARDATE,
     ProductionQuantity     NUMERIC,
     ProductionCost         NUMERIC
 );
@@ -371,7 +333,7 @@ CREATE TABLE O_Production (
 CREATE TABLE O_ForecastRegistration (
     ItemId                 VARCHAR,
     LocationId             VARCHAR,
-    StartDate              VARCHAR,
+    StartDate              VARDATE,
     ForecastItemId         VARCHAR,
     SatisfiedQuantity      NUMERIC
 );
@@ -380,7 +342,7 @@ CREATE TABLE O_Objective (
     SolveStatus            VARCHAR,
     ObjectiveName          VARCHAR,
     ObjectiveValue         NUMERIC,
-    LastUpdateDate         VARCHAR DEFAULT (datetime('now', 'localtime') )
+    LastUpdateDate         VARDATE DEFAULT (datetime('now', 'localtime') )
 );
 
 CREATE TABLE O_DemandAnalysis (
@@ -393,24 +355,13 @@ CREATE TABLE O_DemandAnalysis (
 
 CREATE TABLE O_Period (
     PeriodIdx              INTEGER,
-    PeriodStart            VARCHAR,
-    PeriodEnd              VARCHAR,
+    PeriodStart            VARDATE,
+    PeriodEnd              VARDATE,
     PeriodMonth            VARCHAR,
     PeriodQuarter          VARCHAR,
     PeriodYear             VARCHAR,
     PeriodDays             NUMERIC
 );
-
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ModelSetup', 'StartDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ForecastOrders', 'ForecastArrivalDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_OpeningStocks', 'EntryDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_OpeningStocks', 'ExpiryDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ForecastRegistration', 'StartDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ForecastRegistration', 'EndDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_InventoryPolicyPerPeriod', 'StartDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ProcessesPerPeriod', 'StartDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_ResourcePerPeriod', 'StartDate', 'LOV', 'Date');
-INSERT INTO S_TableParameters (TableName, ColumnName, ParameterType, ParameterValue) VALUES ('I_TransportationPolicyPerPeriod', 'StartDate', 'LOV', 'Date');
 
 
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Input Tables', 'I_ItemMaster', 'Items', 'Input', NULL, 'Active', NULL);
@@ -433,7 +384,7 @@ INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, Col
 
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_ModelValidation', 'Validation Output', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Period', 'Periods', 'Output', NULL, 'Active', NULL);
-INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Inventory', 'Inventory Ouput', 'Output', NULL, 'Active', NULL);
+INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Inventory', 'Inventory Output', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Transportation', 'Transportation Output', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Production', 'Production Output', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_Objective', 'Objective Output', 'Output', NULL, 'Active', NULL);

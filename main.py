@@ -40,11 +40,7 @@ def get_direct_task_files(folder_path: Path) -> list[str]:
     Return sorted basenames of files sitting directly inside folder_path
     (excludes subdirectories).
     """
-    return sorted(
-        entry.name
-        for entry in folder_path.iterdir()
-        if entry.is_file()
-    )
+    return sorted(entry.name for entry in folder_path.iterdir() if entry.is_file())
 
 
 def get_venv_python_path(base_dir: Path) -> str | None:
@@ -106,7 +102,13 @@ def upsert_task_resolution(
                     '["db"]', NULL,
                     ?, ?, ?, NULL)
             """,
-            (template_name, task_name, working_directory, python_path, execution_file_path),
+            (
+                template_name,
+                task_name,
+                working_directory,
+                python_path,
+                execution_file_path,
+            ),
         )
     else:
         existing_cmd, existing_program = row
@@ -124,7 +126,14 @@ def upsert_task_resolution(
                 ExecutionFilePath  = ?
             WHERE TemplateName = ? AND TaskName = ?
             """,
-            (new_cmd, working_directory, new_program, execution_file_path, template_name, task_name),
+            (
+                new_cmd,
+                working_directory,
+                new_program,
+                execution_file_path,
+                template_name,
+                task_name,
+            ),
         )
 
 
@@ -147,7 +156,9 @@ def main() -> None:
     if python_path:
         print(f"Found venv python: {python_path}")
     else:
-        print("No .venv/Scripts/python.exe found; ProgramPath will not be updated for existing rows.")
+        print(
+            "No .venv/Scripts/python.exe found; ProgramPath will not be updated for existing rows."
+        )
 
     # ── Update the database ───────────────────────────────────────────────────
     conn = sqlite3.connect(db_path)
@@ -159,10 +170,12 @@ def main() -> None:
             # S_ModelTemplates
             template_sql, template_with_data_sql = find_schema_sqls(folder_path)
             if template_sql and template_with_data_sql:
-                upsert_model_template(conn, folder_name, template_sql, template_with_data_sql)
-                print(f"  S_ModelTemplates  : upserted")
+                upsert_model_template(
+                    conn, folder_name, template_sql, template_with_data_sql
+                )
+                print("  S_ModelTemplates  : upserted")
             else:
-                print(f"  S_ModelTemplates  : skipped (SQL files not found in schema/)")
+                print("  S_ModelTemplates  : skipped (SQL files not found in schema/)")
 
             # SC_TaskResolution
             task_files = get_direct_task_files(folder_path)
@@ -180,7 +193,9 @@ def main() -> None:
                 print(f"  SC_TaskResolution : upserted task '{file_name}'")
 
         conn.commit()
-        print(f"\nDone. {len(template_folders)} template(s) processed: {template_folders}")
+        print(
+            f"\nDone. {len(template_folders)} template(s) processed: {template_folders}"
+        )
     except Exception:
         conn.rollback()
         raise

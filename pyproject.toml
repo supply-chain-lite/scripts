@@ -8,6 +8,7 @@ dependencies = [
     "apsw>=3.53.3.1",
     "pulp==3.3.2",
     "highspy==1.15.1",
+    "python-dotenv>=1.2.2",
 ]
 
 [dependency-groups]

@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -43,18 +44,6 @@ def get_direct_task_files(folder_path: Path) -> list[str]:
     return sorted(entry.name for entry in folder_path.iterdir() if entry.is_file())
 
 
-def get_venv_python_path(base_dir: Path) -> str | None:
-    """
-    Return the absolute path to python.exe inside .venv without searching.
-    Uses the standard Windows .venv layout: .venv/Scripts/python.exe
-    Returns None if the file does not exist.
-    """
-    python_exe = base_dir / ".venv" / "Scripts" / "python.exe"
-    if python_exe.exists():
-        return str(python_exe.resolve())
-    return None
-
-
 def upsert_model_template(
     conn: sqlite3.Connection,
     template_name: str,
@@ -79,7 +68,7 @@ def upsert_task_resolution(
     task_name: str,
     working_directory: str,
     execution_file_path: str,
-    python_path: str | None,
+    python_path: str,
 ) -> None:
     row = conn.execute(
         """
@@ -114,8 +103,7 @@ def upsert_task_resolution(
         existing_cmd, existing_program = row
         # CommandLineParameters: keep existing value if present, else default to '["db"]'.
         new_cmd = existing_cmd if existing_cmd is not None else '["db"]'
-        # ProgramPath: update only when python_path was found; otherwise keep existing.
-        new_program = python_path if python_path is not None else existing_program
+        new_program = python_path
         conn.execute(
             """
             UPDATE SC_TaskResolution SET
@@ -154,13 +142,7 @@ def main() -> None:
         print("No template folders found.")
         return
 
-    python_path = get_venv_python_path(base_dir)
-    if python_path:
-        print(f"Found venv python: {python_path}")
-    else:
-        print(
-            "No .venv/Scripts/python.exe found; ProgramPath will not be updated for existing rows."
-        )
+    python_path = sys.executable
 
     # ── Update the database ───────────────────────────────────────────────────
     conn = sqlite3.connect(db_path)

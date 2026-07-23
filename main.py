@@ -145,6 +145,8 @@ def main() -> None:
     db_path = os.getenv("SQLITE_DB_PATH")
     if not db_path:
         raise ValueError("SQLITE_DB_PATH is not set in .env")
+    if not os.path.isfile(db_path):
+        raise FileNotFoundError(f"Database file not found: {db_path}")
 
     # ── Discover template folders ─────────────────────────────────────────────
     template_folders = get_template_folders(base_dir)

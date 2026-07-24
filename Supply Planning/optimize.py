@@ -1,9 +1,10 @@
 import argparse
+import json
 import os
 import sys
 
 from compute.optimization.main import main as optimize
-from compute.sql_connector import sql_connect
+from compute.sql_connector import output_data, sql_connect
 
 
 def parse_args():
@@ -35,6 +36,9 @@ def main():
     with sql_connect(thisDB) as conn:
         conn.execute("DELETE FROM T_SolverLog")
         optimize(conn)
+    json_file = f"{thisDB}_output_data.json"
+    with open(json_file, "w") as f:
+        json.dump(output_data, f, indent=4)
 
 
 if __name__ == "__main__":

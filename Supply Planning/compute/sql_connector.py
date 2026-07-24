@@ -2,6 +2,8 @@ import contextlib
 
 import apsw
 
+output_data = {}
+
 
 class sql_connect:
     def __init__(self, db_name: str):

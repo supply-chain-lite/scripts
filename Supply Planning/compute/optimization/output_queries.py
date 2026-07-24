@@ -9,7 +9,7 @@ inventory_sql = """insert into O_Inventory (ItemId, LocationId, StartDate,
                         OpeningInventory, EndingInventory, ShortFallInventory, InboundStock, OutboundStock,
                          ProductionQuantity, SatisfiedDemand, Demand, RegistrationInbound,
                          RegistrationOutbound, ConsumedQuantity, RequiredInventory, IncomingStock,
-                         InTransitInventory, InReleaseInventory, ExpiredQuanity )
+                         InTransitInventory, InReleaseInventory, ExpiredQuantity )
                         Values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)"""
 
 initial_inv_sql = """insert into O_InitialInventory (ItemId, LocationId, Quantity)

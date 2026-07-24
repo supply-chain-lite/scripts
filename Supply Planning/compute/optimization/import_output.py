@@ -1,4 +1,4 @@
-from ..sql_connector import insert_log
+from ..sql_connector import insert_log, output_data
 from .output_queries import (
     flow_sql,
     initial_inv_sql,
@@ -299,6 +299,10 @@ def delete_output_tables(conn):
 
 
 def update_objective(conn, solve_status, objective_name, objective_value):
+    output_data[objective_name] = {
+        "solve_status": solve_status,
+        "objective_value": objective_value,
+    }
     query = """INSERT INTO O_Objective (SolveStatus, ObjectiveName, ObjectiveValue)
                Values (?, ?, ?)"""
     insert_tpl = (solve_status, objective_name, str(objective_value))

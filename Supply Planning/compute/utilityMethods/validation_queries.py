@@ -151,7 +151,6 @@ non_negative_vals = {
         "SalesPrice",
         "SafetyStockDOS",
         "DOSWindow",
-        "InventoryShelfLife",
     ],
     "I_InventoryPolicyPerPeriod": [
         "MinEndingInventory",

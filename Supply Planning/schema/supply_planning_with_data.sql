@@ -186,9 +186,6 @@ CREATE TABLE I_Processes (
     UnitOperationTime  NUMERIC,
     UnitOperationCost  NUMERIC,
     Yield              NUMERIC DEFAULT 1,
-    MOQ                NUMERIC,
-    PersonnelTime      NUMERIC,
-    LotSizeRounding    NUMERIC,
     MinSplitRatio      NUMERIC,
     MaxSplitRatio      NUMERIC
 );
@@ -484,11 +481,11 @@ INSERT INTO I_OpeningStocks (StockId, ItemId, LocationId, Quantity, EntryDate, E
 INSERT INTO I_OpeningStocks (StockId, ItemId, LocationId, Quantity, EntryDate, ExpiryDate) VALUES ('STOCK_005', 'API_X', 'MFG_IM1', 18, '2024-01-01', '2099-01-01');
 INSERT INTO I_OpeningStocks (StockId, ItemId, LocationId, Quantity, EntryDate, ExpiryDate) VALUES ('STOCK_006', 'API_X', 'MFG_IM2', 10, '2024-01-01', '2099-01-01');
 
-INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MOQ, PersonnelTime, LotSizeRounding, MinSplitRatio, MaxSplitRatio) VALUES ('PR_FG_1_MFG_IM1', '0', 'FG_1', 'MFG_IM1', 'BOM_FG_1_MFG_IM1', 'RS_MFG_IM1', 1, NULL, 1, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MOQ, PersonnelTime, LotSizeRounding, MinSplitRatio, MaxSplitRatio) VALUES ('PR_FG_1_MFG_IM2', '0', 'FG_1', 'MFG_IM2', 'BOM_FG_1_MFG_IM2', 'RS_MFG_IM2', 1, NULL, 1, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MOQ, PersonnelTime, LotSizeRounding, MinSplitRatio, MaxSplitRatio) VALUES ('PR_IM_A_MFG_IM1', '0', 'IM_A', 'MFG_IM1', 'BOM_IM_A_MFG_IM1', 'RS_MFG_IM1', 1, NULL, 1, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MOQ, PersonnelTime, LotSizeRounding, MinSplitRatio, MaxSplitRatio) VALUES ('PR_IM_A_MFG_IM2', '0', 'IM_A', 'MFG_IM2', 'BOM_IM_A_MFG_IM2', 'RS_MFG_IM2', 1, NULL, 1, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MOQ, PersonnelTime, LotSizeRounding, MinSplitRatio, MaxSplitRatio) VALUES ('PR_API_X_MFG_API', '0', 'API_X', 'MFG_API', NULL, 'RS_MFG_API', 1, NULL, 1, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MinSplitRatio, MaxSplitRatio) VALUES ('PR_FG_1_MFG_IM1', '0', 'FG_1', 'MFG_IM1', 'BOM_FG_1_MFG_IM1', 'RS_MFG_IM1', 1, NULL, 1, NULL, NULL);
+INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MinSplitRatio, MaxSplitRatio) VALUES ('PR_FG_1_MFG_IM2', '0', 'FG_1', 'MFG_IM2', 'BOM_FG_1_MFG_IM2', 'RS_MFG_IM2', 1, NULL, 1, NULL, NULL);
+INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MinSplitRatio, MaxSplitRatio) VALUES ('PR_IM_A_MFG_IM1', '0', 'IM_A', 'MFG_IM1', 'BOM_IM_A_MFG_IM1', 'RS_MFG_IM1', 1, NULL, 1, NULL, NULL);
+INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MinSplitRatio, MaxSplitRatio) VALUES ('PR_IM_A_MFG_IM2', '0', 'IM_A', 'MFG_IM2', 'BOM_IM_A_MFG_IM2', 'RS_MFG_IM2', 1, NULL, 1, NULL, NULL);
+INSERT INTO I_Processes (ProcessId, ProcessStep, ItemId, LocationId, BOMId, ResourceId, UnitOperationTime, UnitOperationCost, Yield, MinSplitRatio, MaxSplitRatio) VALUES ('PR_API_X_MFG_API', '0', 'API_X', 'MFG_API', NULL, 'RS_MFG_API', 1, NULL, 1, NULL, NULL);
 
 INSERT INTO I_ResourceMaster (ResourceId, ResourceDescription, LocationId, ResourceUOM, SupplyCapacity, MinUtilization, MaxUtilization, ResourceStatus) VALUES ('RS_MFG_IM1', 'RS_MFG_IM1', 'MFG_IM1', 'HRS', 'INF', 0, '1', 1);
 INSERT INTO I_ResourceMaster (ResourceId, ResourceDescription, LocationId, ResourceUOM, SupplyCapacity, MinUtilization, MaxUtilization, ResourceStatus) VALUES ('RS_MFG_IM2', 'RS_MFG_IM2', 'MFG_IM2', 'HRS', 'INF', 0, '1', 1);

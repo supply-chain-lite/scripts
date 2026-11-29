@@ -185,9 +185,6 @@ CREATE TABLE I_Processes (
     UnitOperationTime  NUMERIC,
     UnitOperationCost  NUMERIC,
     Yield              NUMERIC DEFAULT 1,
-    MOQ                NUMERIC,
-    PersonnelTime      NUMERIC,
-    LotSizeRounding    NUMERIC,
     MinSplitRatio      NUMERIC,
     MaxSplitRatio      NUMERIC
 );

@@ -160,7 +160,7 @@ non_negative_vals = {
         "MaxProductionQuantity",
     ],
     "I_ItemMaster": ["SalesPrice", "UnitCost"],
-    "I_Processes": ["UnitOperationCost", "MOQ", "MinSplitRatio"],
+    "I_Processes": ["UnitOperationCost", "MinSplitRatio"],
     "I_ProcessesPerPeriod": ["MinSplitRatio"],
     "I_ResourceMaster": ["SupplyCapacity", "MinUtilization"],
     "I_ResourcePerPeriod": ["SupplyCapacity", "MinUtilization"],

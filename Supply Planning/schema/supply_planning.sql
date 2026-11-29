@@ -1,26 +1,6 @@
 BEGIN TRANSACTION;
 
 ---- CL TABLES Start
-CREATE TABLE T_QueryLogs (
-	LogTime      VARDATE DEFAULT (datetime('now', 'localtime') ),
-	QuerySQL     VARCHAR,
-	QueryMsg     VARCHAR
-);
-
-CREATE TABLE T_TaskLogs (
-        ID              INTEGER PRIMARY KEY AUTOINCREMENT,
-        TaskId          VARCHAR,
-        TaskName        VARCHAR NOT NULL,
-        ProcessId       VARCHAR,
-        TaskStatus      VARCHAR,
-        StartDate       VARDATE DEFAULT (datetime('now', 'localtime') ),
-        EndDate         VARCHAR,
-        ErrorMsg        VARCHAR,
-        Alerted         INTEGER DEFAULT (0),
-        TaskDbId        VARCHAR,
-        MasterTaskId    VARCHAR
-);
-
 CREATE TABLE T_SolverLog (
     LogTime    VARCHAR DEFAULT (datetime('now', 'localtime') ),
     LogMessage VARCHAR
@@ -72,10 +52,6 @@ CREATE TABLE S_DataFiles (
     LastUpdated         VARDATE DEFAULT (datetime('now', 'localtime') ),
     UNIQUE(FileName)	
 );
-
-CREATE VIEW V_TEMPV
-AS SELECT 1;
-
 
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('ModelIcon', 'fas fa-cube');
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('ModelName', 'Supply Planning DB');
@@ -153,7 +129,6 @@ CREATE TABLE I_InventoryPolicy (
     SalesPrice                  NUMERIC,
     SafetyStockDOS              NUMERIC DEFAULT (0),
     DOSWindow                   NUMERIC DEFAULT (0),
-    InventoryShelfLife          NUMERIC,
     MinReleaseTime              NUMERIC,
     MinEndingInventory          NUMERIC DEFAULT (0),
     MaxEndingInventory          VARCHAR DEFAULT ('INF'),
@@ -387,7 +362,6 @@ INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, Col
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_ForecastRegistration', 'Forecast Registration', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_DemandAnalysis', 'Demand Analysis', 'Output', NULL, 'Active', NULL);
 
-INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Log Tables', 'T_TaskLogs', 'Task Logs', 'Task Logs', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Log Tables', 'T_SolverLog', 'Solver Logs', 'Solver Logs', NULL, 'Active', NULL);
 
 INSERT INTO S_TaskMaster (TaskId, TaskName, TaskDisplayName, TaskType) VALUES (1, 'validate_model.py', 'Validate Model', 'PythonScript');

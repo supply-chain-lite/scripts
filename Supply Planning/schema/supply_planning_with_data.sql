@@ -1,26 +1,6 @@
 BEGIN TRANSACTION;
 
 ---- CL TABLES Start
-CREATE TABLE T_QueryLogs (
-	LogTime      VARDATE DEFAULT (datetime('now', 'localtime') ),
-	QuerySQL     VARCHAR,
-	QueryMsg     VARCHAR
-);
-
-CREATE TABLE T_TaskLogs (
-        ID              INTEGER PRIMARY KEY AUTOINCREMENT,
-        TaskId          VARCHAR,
-        TaskName        VARCHAR NOT NULL,
-        ProcessId       VARCHAR,
-        TaskStatus      VARCHAR,
-        StartDate       VARDATE DEFAULT (datetime('now', 'localtime') ),
-        EndDate         VARCHAR,
-        ErrorMsg        VARCHAR,
-        Alerted         INTEGER DEFAULT (0),
-        TaskDbId        VARCHAR,
-        MasterTaskId    VARCHAR
-);
-
 CREATE TABLE T_SolverLog (
     LogTime    VARCHAR DEFAULT (datetime('now', 'localtime') ),
     LogMessage VARCHAR
@@ -72,10 +52,6 @@ CREATE TABLE S_DataFiles (
     LastUpdated         VARDATE DEFAULT (datetime('now', 'localtime') ),
     UNIQUE(FileName)	
 );
-
-
-CREATE VIEW V_TEMPV
-AS SELECT 1;
 
 
 INSERT INTO S_ModelParams (ParamName, ParamValue) VALUES ('ModelIcon', 'fas fa-cube');
@@ -154,7 +130,6 @@ CREATE TABLE I_InventoryPolicy (
     SalesPrice                  NUMERIC,
     SafetyStockDOS              NUMERIC DEFAULT (0),
     DOSWindow                   NUMERIC DEFAULT (0),
-    InventoryShelfLife          NUMERIC,
     MinReleaseTime              NUMERIC,
     MinEndingInventory          NUMERIC DEFAULT (0),
     MaxEndingInventory          VARCHAR DEFAULT ('INF'),
@@ -388,7 +363,6 @@ INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, Col
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_ForecastRegistration', 'Forecast Registration', 'Output', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Output Tables', 'O_DemandAnalysis', 'Demand Analysis', 'Output', NULL, 'Active', NULL);
 
-INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Log Tables', 'T_TaskLogs', 'Task Logs', 'Task Logs', NULL, 'Active', NULL);
 INSERT INTO S_TableGroup (GroupName, TableName, TableDisplayName, TableType, ColumnOrder, Table_Status, Freeze_Col_Num) VALUES ('Log Tables', 'T_SolverLog', 'Solver Logs', 'Solver Logs', NULL, 'Active', NULL);
 
 INSERT INTO S_TaskMaster (TaskId, TaskName, TaskDisplayName, TaskType) VALUES (1, 'validate_model.py', 'Validate Model', 'PythonScript');
@@ -452,15 +426,15 @@ INSERT INTO I_ForecastOrders (OrderId, ItemId, LocationId, ForecastArrivalDate, 
 INSERT INTO I_ForecastOrders (OrderId, ItemId, LocationId, ForecastArrivalDate, Quantity, SalesPrice) VALUES ('ORDER_126', 'FG_1', 'CustomerB', '2025-12-01', 43, 100);
 
 
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'CustomerA', 'Customer', 0, 1, 50, NULL, 100, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'CustomerB', 'Customer', 0, 1, 50, NULL, 100, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'MFG_IM1', 'Plant', 1, 0, 50, NULL, 100, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'MFG_IM2', 'Plant', 1, 0, 50, NULL, 100, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('IM_A', 'MFG_IM1', 'Plant', 1, 1, 20, NULL, NULL, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('IM_A', 'MFG_IM2', 'Plant', 1, 1, 20, NULL, NULL, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_IM1', 'ProductLocation', 0, 1, 5, NULL, NULL, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_IM2', 'ProductLocation', 0, 1, 5, NULL, NULL, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
-INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, InventoryShelfLife, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_API', 'Plant', 1, 0, 5, NULL, NULL, 0, 0, NULL, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'CustomerA', 'Customer', 0, 1, 50, NULL, 100, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'CustomerB', 'Customer', 0, 1, 50, NULL, 100, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'MFG_IM1', 'Plant', 1, 0, 50, NULL, 100, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('FG_1', 'MFG_IM2', 'Plant', 1, 0, 50, NULL, 100, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('IM_A', 'MFG_IM1', 'Plant', 1, 1, 20, NULL, NULL, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('IM_A', 'MFG_IM2', 'Plant', 1, 1, 20, NULL, NULL, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_IM1', 'ProductLocation', 0, 1, 5, NULL, NULL, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_IM2', 'ProductLocation', 0, 1, 5, NULL, NULL, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
+INSERT INTO I_InventoryPolicy (ItemId, LocationId, InventoryType, IsProduction, IsStorage, InventoryUnitCost, InventoryHoldingCost, SalesPrice, SafetyStockDOS, DOSWindow, MinReleaseTime, MinEndingInventory, MaxEndingInventory, MinProductionQuantity, MaxProductionQuantity, InventoryStatus) VALUES ('API_X', 'MFG_API', 'Plant', 1, 0, 5, NULL, NULL, 0, 0, NULL, 0, 'INF', 0, 'INF', 1);
 
 INSERT INTO I_ItemMaster (ItemId, ItemDescription, ItemType, SalesPrice, UnitCost, Brand, SubBrand, Category, SubCategory, ItemStatus) VALUES ('FG_1', 'Finshed Goods', 'FG', 100, 50, NULL, NULL, NULL, NULL, 1);
 INSERT INTO I_ItemMaster (ItemId, ItemDescription, ItemType, SalesPrice, UnitCost, Brand, SubBrand, Category, SubCategory, ItemStatus) VALUES ('IM_A', 'Intermediate Product', 'IM', NULL, 20, NULL, NULL, NULL, NULL, 1);
